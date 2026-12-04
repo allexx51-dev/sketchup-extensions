@@ -6,10 +6,12 @@ require 'csv'
 require_relative 'solar_math'
 require_relative 'layout_math'
 require_relative 'mounting'
+require_relative 'pvgis_math'
+require_relative 'pvgis'
 
 module K2A
   module Station
-    VERSION = '0.1.0'
+    VERSION = '0.2.0'
     # Ключи данных прежние (были до переименования в K2A): по ним живут уже сделанные модели и настройки
     ATTR_DICT = 'K2A_Station'
     # Скат с уклоном меньше этого считается плоской кровлей: направление рядов задаётся режимом
@@ -101,6 +103,14 @@ module K2A
       end
       @dialog.add_action_callback('north_from_edge') { |_ctx| north_from_edge }
       @dialog.add_action_callback('import_prices') { |_ctx| import_prices }
+      @dialog.add_action_callback('run_pvgis') do |_ctx, json_payload|
+        begin
+          run_pvgis(JSON.parse(json_payload.to_s))
+        rescue StandardError => e
+          UI.messagebox("Ошибка расчёта PVGIS: #{e.message}")
+        end
+      end
+      @dialog.add_action_callback('export_pvgis_csv') { |_ctx| export_pvgis_csv }
       @dialog.add_action_callback('save_ui_mode') do |_ctx, mode|
         Sketchup.write_default(PREFS_KEY, 'uiMode', mode.to_s == 'layout' ? 'layout' : 'full')
       end

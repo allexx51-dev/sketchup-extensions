@@ -388,6 +388,28 @@
     </table>
   </div>
 
+  <div class="section">
+    <h2>6. Выработка (PVGIS)</h2>
+    <div class="grid-3" style="margin-bottom: 7px;">
+      <div>
+        <label for="pvgisLoss">Потери системы, %</label>
+        <input id="pvgisLoss" type="number" value="14" min="0" max="99" step="0.5" />
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <label class="check"><input id="pvgisOnlySel" type="checkbox" /> Только выделенные</label>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button type="button" class="btn-secondary" style="width:100%;" onclick="exportPvgisCsv()">CSV выработки</button>
+      </div>
+    </div>
+    <button type="button" class="btn-primary" style="width:100%;" onclick="runPvgis()">Рассчитать выработку</button>
+    <div class="hint" id="pvgisStatus" style="color:#0f172a;"></div>
+    <table><tbody id="pvgisBody"></tbody></table>
+    <div class="hint">Запрос идёт в PVGIS (JRC Еврокомиссии, бесплатно, нужен интернет). Координаты — из раздела 1. Панели одной ориентации в массиве считаются одной плоскостью: наклон и азимут берутся по фактическому положению панелей в модели. Скатная система и Block считаются «у кровли» (хуже охлаждение), балластные и наземная — «отдельно стоящие». Потери 14 % — значение PVGIS по умолчанию (кабели, инвертор, загрязнение). Затенение соседними рядами и предметами в модели PVGIS не учитывает.</div>
+  </div>
+
   <script>
     var currentOrientation = 'portrait';
     var PRESETS = {
@@ -675,6 +697,51 @@
         }
       }
       document.getElementById('priceNote').textContent = priceNote;
+    };
+
+    function runPvgis() {
+      if (!(window.sketchup && window.sketchup.run_pvgis)) return;
+      document.getElementById('pvgisBody').innerHTML = '';
+      window.sketchup.run_pvgis(JSON.stringify({
+        lossPct: parseFloat(document.getElementById('pvgisLoss').value),
+        onlySelected: document.getElementById('pvgisOnlySel').checked
+      }));
+    }
+
+    function exportPvgisCsv() {
+      if (window.sketchup && window.sketchup.export_pvgis_csv) window.sketchup.export_pvgis_csv();
+    }
+
+    window.pvgisStatus = function(text) {
+      document.getElementById('pvgisStatus').textContent = text || '';
+    };
+
+    window.updatePvgis = function(s) {
+      var fmt = function(x) { return (x === null || x === undefined) ? '—' : Math.round(x).toLocaleString('ru-RU'); };
+      var head = 'PVGIS ' + s.date + ' · ' + s.lat + ', ' + s.lon + ' · потери ' + s.lossPct + ' %' + (s.db ? ' · ' + s.db : '');
+      if (s.errors) head += ' · ошибок: ' + s.errors;
+      window.pvgisStatus(head);
+      var body = document.getElementById('pvgisBody');
+      body.innerHTML = '';
+      function addRow(name, value, title) {
+        var tr = document.createElement('tr');
+        var a = document.createElement('td');
+        a.textContent = name;
+        if (title) a.title = title;
+        var b = document.createElement('td');
+        b.className = 'num';
+        b.textContent = value;
+        tr.appendChild(a);
+        tr.appendChild(b);
+        body.appendChild(tr);
+      }
+      (s.rows || []).forEach(function(r) {
+        var name = r.name + ' — ' + r.panels + ' шт, ' + r.kwp + ' кВт, наклон ' + r.tilt + '°, азимут ' + r.aspect + '°';
+        addRow(name, r.error ? 'ошибка' : fmt(r.year) + ' кВт·ч (' + fmt(r.specific) + '/кВт)', r.error || '');
+      });
+      addRow('Итого ' + s.kwp + ' кВт пик', fmt(s.year) + ' кВт·ч/год' + (s.specific ? ' (' + fmt(s.specific) + ' кВт·ч/кВт)' : ''));
+      var m = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+      addRow('По месяцам, кВт·ч', (s.monthly || []).map(function(v, i) { return m[i] + ' ' + fmt(v); }).join(' · '));
     };
 
     onMountChange();
