@@ -101,6 +101,9 @@
     td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     body.layout .mount-only { display: none !important; }
     body:not(.layout) .layout-only { display: none !important; }
+    details.help { margin-top: 6px; }
+    details.help summary { font-size: 11px; color: #475569; cursor: pointer; user-select: none; }
+    details.help summary:hover { color: #0f172a; }
     .hint { font-size: 11px; color: #64748b; margin-top: 5px; line-height: 1.35; }
   </style>
 </head>
@@ -132,7 +135,9 @@
       <button type="button" class="btn-secondary" onclick="setLocation(180)">Север +180°</button>
     </div>
     <div class="hint" id="locationNote"></div>
+    <details class="help"><summary>Пояснения</summary>
     <div class="hint">Строку координат из Google Maps («47.8388, 35.1396») можно вставить в поле широты целиком — разделится сама. Север — угол от зелёной оси Y по часовой стрелке. «Север по линии»: проведите на подложке линию с юга на север, выделите её и нажмите; стрелка легла на юг — «Север +180°». Всё пишется в настройки солнца модели (Геопозиция, Тени): по ним считаются тени SketchUp, зазор рядов по солнцу и ряды «по сторонам света». Уже стоящие массивы не перестраиваются — разместите их заново.</div>
+    </details>
   </div>
 
   <div class="section">
@@ -361,6 +366,7 @@
     <div class="hint" id="placementReport" style="color:#0f172a; white-space:pre-line;"></div>
     <div class="hint" id="configDirNote"></div>
     <div class="hint" id="staleNote" style="color:#b45309;"></div>
+    <details class="help"><summary>Пояснения</summary>
     <div class="hint">Ручная правка: выделите массив (группу «PV_Скат…»), «Добавить панель вручную» — щелчки по скату; панель прилипает к ряду и соседям. Удалили или передвинули панели внутри группы — «Пересобрать крепёж» («Пересчитать» в режиме «Только расстановка»).</div>
     <div class="hint layout-only">Только расстановка: панели, их число и мощность, без профиля, опор и балласта. «Высота над кровлей» — на сколько панель поднята над скатом. «Рядов в полосе» больше 1 — ряды ставятся группами, между группами — «Проход». «Пересчитать» обновляет число панелей выделенных массивов и убирает из них крепёж, если он был.</div>
     <div class="hint mount-only">«Пересобрать крепёж» берёт настройки системы из окна: систему, профиль, число линий профиля, крепление, шаг опор, зазор кровли, балласт — для выделенных массивов (или единственного в модели). Систему так можно сменить только между скатной и Block при панелях без наклона; переход на балластную или наземную меняет раскладку — массив нужно разместить заново.</div>
@@ -368,6 +374,7 @@
     <div class="hint mount-only">Системы RUDNIK. SolarSet: два профиля на ряд из стандартных отрезков 1230–3100 мм. Balast Південь: панель альбомом на трёх треугольниках, по 2 блока на треугольник, спойлер, сполучники; зазор между рядами — «Между рядами», по умолчанию 700 мм. Balast Схід-Захід: ячейка — «домик» из двух панелей; нормы расхода по аналогии, поставщиком не подтверждены. Landing: стол из двух панелей книгой по высоте, наклон 30°, рамы с шагом не больше 2800 мм, консоль прогона 825 мм. Block: панель лежит без наклона на блоках L 310 высотой 50 мм под каждой точкой прижима, две линии на ряд; заклёпок 4 на блок и лента под блок — допущение. Балластные — только на плоской кровле; ветровая нагрузка не считается.</div>
     <div class="hint">Окно задаётся в солнечном времени: 12 — истинный полдень. «С 12 до 12» — расчёт только на полдень. Скат с уклоном до 5° считается плоской кровлей.</div>
     <div class="hint">Выделите один или несколько скатов крыши (Shift + клик) либо группу крыши целиком. Дымоходы и трубы на крыше плагин обойдёт автоматически.</div>
+    </details>
   </div>
 
   <div class="section">
@@ -407,7 +414,46 @@
     <button type="button" class="btn-primary" style="width:100%;" onclick="runPvgis()">Рассчитать выработку</button>
     <div class="hint" id="pvgisStatus" style="color:#0f172a;"></div>
     <table><tbody id="pvgisBody"></tbody></table>
+    <details class="help"><summary>Пояснения</summary>
     <div class="hint">Запрос идёт в PVGIS (JRC Еврокомиссии, бесплатно, нужен интернет). Координаты — из раздела 1. Панели одной ориентации в массиве считаются одной плоскостью: наклон и азимут берутся по фактическому положению панелей в модели. Скатная система и Block считаются «у кровли» (хуже охлаждение), балластные и наземная — «отдельно стоящие». Потери 14 % — значение PVGIS по умолчанию (кабели, инвертор, загрязнение). Затенение соседними рядами и предметами в модели PVGIS не учитывает.</div>
+    </details>
+  </div>
+
+  <div class="section">
+    <h2>7. Затенение по панелям</h2>
+    <div class="grid-3" style="margin-bottom: 7px;">
+      <div>
+        <label for="shadePts">Точек на панель</label>
+        <select id="shadePts">
+          <option value="2">2 × 2 (быстро)</option>
+          <option value="3" selected>3 × 3</option>
+          <option value="4">4 × 4</option>
+          <option value="5">5 × 5 (точно)</option>
+        </select>
+      </div>
+      <div>
+        <label for="shadeBeam">Доля прямого излучения, %</label>
+        <input id="shadeBeam" type="number" value="60" min="1" max="100" step="5" />
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <label class="check"><input id="shadeOnlySel" type="checkbox" /> Только выделенные</label>
+      </div>
+    </div>
+    <button type="button" class="btn-primary" style="width:100%;" onclick="runShading()">Рассчитать затенение</button>
+    <div class="actions">
+      <button type="button" class="btn-secondary" onclick="callSu('clear_shading')">Убрать раскраску</button>
+      <button type="button" class="btn-secondary" onclick="callSu('export_shading_csv')">CSV затенения</button>
+    </div>
+    <div class="hint" id="shadingStatus" style="color:#0f172a;"></div>
+    <div class="hint" id="shadingLegend"></div>
+    <table><tbody id="shadingBody"></tbody></table>
+    <details class="help"><summary>Пояснения</summary>
+    <div class="hint">Из точек на лицевой стороне каждой панели проводятся лучи к солнцу — 15-е число каждого месяца, с 4:30 до 19:30 солнечного времени через час. Луч упёрся в любой видимый предмет модели (соседний ряд, трубу, парапет, стену, дерево) — точка в тени. Каждое положение солнца весится прямым излучением ясного неба и углом падения на панель: зимнее низкое солнце весит меньше летнего. Результат — доля прямого излучения за год, закрытая предметами, %. Скрытые слои и объекты не учитываются.</div>
+    <div class="hint">Раскраска — отдельная группа «PV_Затенение» на одноимённом слое поверх панелей; сами панели не меняются. Перед расчётом прежняя раскраска удаляется. Цвета: зелёный — до 2 %, салатовый — 2–5 %, жёлтый — 5–10 %, оранжевый — 10–20 %, красный — 20 % и больше.</div>
+    <div class="hint">Поправка к выработке PVGIS (раздел 6 — сначала он): год × (1 − доля прямого × затенение). Доля прямого излучения на плоскости панелей — допущение, по умолчанию 60 %; рассеянное излучение считается незатенённым. Это геометрическая оценка: при частичной тени панели реальные потери больше из-за байпас-диодов и работы стринга — тень на одной панели тянет вниз всю цепочку.</div>
+    <div class="hint">Время: порядка минуты на 100 панелей при 3 × 3; окно во время расчёта не замирает, ход — в строке состояния SketchUp.</div>
+    </details>
   </div>
 
   <script>
@@ -742,6 +788,42 @@
       addRow('Итого ' + s.kwp + ' кВт пик', fmt(s.year) + ' кВт·ч/год' + (s.specific ? ' (' + fmt(s.specific) + ' кВт·ч/кВт)' : ''));
       var m = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
       addRow('По месяцам, кВт·ч', (s.monthly || []).map(function(v, i) { return m[i] + ' ' + fmt(v); }).join(' · '));
+    };
+
+    function runShading() {
+      if (!(window.sketchup && window.sketchup.run_shading)) return;
+      document.getElementById('shadingBody').innerHTML = '';
+      document.getElementById('shadingLegend').textContent = '';
+      window.sketchup.run_shading(JSON.stringify({
+        pointsPerSide: parseInt(document.getElementById('shadePts').value, 10),
+        beamSharePct: parseFloat(document.getElementById('shadeBeam').value),
+        onlySelected: document.getElementById('shadeOnlySel').checked
+      }));
+    }
+
+    window.shadingStatus = function(text) {
+      document.getElementById('shadingStatus').textContent = text || '';
+    };
+
+    window.updateShading = function(s) {
+      var fmt = function(x) { return (x === null || x === undefined) ? '—' : Math.round(x).toLocaleString('ru-RU'); };
+      window.shadingStatus('Затенение ' + s.date + ' · точек ' + s.k + '×' + s.k + ' · ' + s.secs + ' с');
+      document.getElementById('shadingLegend').textContent = 'Доля прямого излучения за год, закрытая предметами модели. Поправка к PVGIS — при доле прямого ' + s.beam + ' %.';
+      var body = document.getElementById('shadingBody');
+      body.innerHTML = '';
+      (s.rows || []).forEach(function(r) {
+        var tr = document.createElement('tr');
+        var a = document.createElement('td');
+        a.textContent = r.name + ' — ' + r.panels + ' шт, в тени ≥ 5 %: ' + r.over5;
+        var b = document.createElement('td');
+        b.className = 'num';
+        var v = 'среднее ' + r.avg + ' %, макс. ' + r.max + ' %';
+        if (r.pvgisYear !== null && r.pvgisYear !== undefined) v += ' · ' + fmt(r.pvgisYear) + ' → ' + fmt(r.yearShaded) + ' кВт·ч';
+        b.textContent = v;
+        tr.appendChild(a);
+        tr.appendChild(b);
+        body.appendChild(tr);
+      });
     };
 
     onMountChange();

@@ -8,10 +8,12 @@ require_relative 'layout_math'
 require_relative 'mounting'
 require_relative 'pvgis_math'
 require_relative 'pvgis'
+require_relative 'shading_math'
+require_relative 'shading'
 
 module K2A
   module Station
-    VERSION = '0.2.0'
+    VERSION = '0.3.0'
     # Ключи данных прежние (были до переименования в K2A): по ним живут уже сделанные модели и настройки
     ATTR_DICT = 'K2A_Station'
     # Скат с уклоном меньше этого считается плоской кровлей: направление рядов задаётся режимом
@@ -111,6 +113,15 @@ module K2A
         end
       end
       @dialog.add_action_callback('export_pvgis_csv') { |_ctx| export_pvgis_csv }
+      @dialog.add_action_callback('run_shading') do |_ctx, json_payload|
+        begin
+          run_shading(JSON.parse(json_payload.to_s))
+        rescue StandardError => e
+          UI.messagebox("Ошибка расчёта затенения: #{e.message}")
+        end
+      end
+      @dialog.add_action_callback('clear_shading') { |_ctx| clear_shading }
+      @dialog.add_action_callback('export_shading_csv') { |_ctx| export_shading_csv }
       @dialog.add_action_callback('save_ui_mode') do |_ctx, mode|
         Sketchup.write_default(PREFS_KEY, 'uiMode', mode.to_s == 'layout' ? 'layout' : 'full')
       end
